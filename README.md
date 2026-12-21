@@ -41,8 +41,26 @@ Read the deeper context:
 
 ## Quick Start
 
+> **Distribution status (checked 2026-12-07):** `agentic-risk-scan` is not
+> published on [PyPI](https://pypi.org/project/agentic-risk-scan/) yet (the
+> project endpoint returns 404). The repository has a release workflow ready
+> for PyPI Trusted Publishing, but the one-time PyPI pending-publisher and
+> GitHub `pypi` environment setup still has to be completed. Until the first
+> release, install from a checkout or from a reviewed GitHub commit.
+
+Install from a checkout:
+
 ```bash
-python3 -m pip install -e .
+python3 -m pip install .
+agentic-risk-scan scan .
+```
+
+Install the current source without a checkout (pin the commit for a
+reproducible environment):
+
+```bash
+python3 -m pip install \
+  "git+https://github.com/ecoreal/agentic-risk-scan@d4823d13563fa4081a4f7b64611f52034faabc90"
 agentic-risk-scan scan .
 ```
 
@@ -57,6 +75,39 @@ Generate SARIF for GitHub code scanning:
 ```bash
 agentic-risk-scan scan . --format sarif --output agentic-risk.sarif --fail-on high
 ```
+
+For a pull-request check that uploads the SARIF file to the Security tab, pin
+the scanner and upload action to reviewed commits:
+
+```yaml
+name: agentic-risk-scan
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: ecoreal/agentic-risk-scan@d4823d13563fa4081a4f7b64611f52034faabc90 # reviewed source snapshot
+        with:
+          format: sarif
+          output: agentic-risk.sarif
+          fail_on: high
+      - uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+        if: always()
+        with:
+          sarif_file: agentic-risk.sarif
+```
+
+The pinned scanner commit is a source snapshot while PyPI publication is
+pending. After a release, replace it with the reviewed release tag (for
+example, `@v0.10.0`) or another immutable commit.
 
 Emit GitHub workflow annotations:
 

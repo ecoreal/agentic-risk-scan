@@ -1,8 +1,40 @@
 # Releasing
 
-`agentic-risk-scan` publishes to PyPI with GitHub Actions and PyPI Trusted
-Publishing (OIDC). No API tokens are stored in the repository or in GitHub
-secrets. The workflow mints a short-lived token from PyPI at publish time.
+`agentic-risk-scan` is prepared to publish to PyPI with GitHub Actions and
+PyPI Trusted Publishing (OIDC). No API tokens are stored in the repository or
+in GitHub secrets. Once the one-time publisher registration is complete, the
+workflow mints a short-lived token from PyPI at publish time.
+
+## Current status
+
+As of 2026-12-07, the package is **not published on PyPI**: the
+[project page](https://pypi.org/project/agentic-risk-scan/) and JSON metadata
+endpoint return 404. `.github/workflows/publish.yml` is present and builds on
+published GitHub Releases, but the first release still requires the one-time
+setup below:
+
+| Check | State |
+| --- | --- |
+| PyPI project and release | Not created yet |
+| GitHub publish workflow | Present; triggered by a published Release |
+| PyPI Trusted Publisher | Pending registration for `ecoreal/agentic-risk-scan`, workflow `publish.yml`, environment `pypi` |
+| GitHub `pypi` environment | Must be created before the first publish; add reviewers if desired |
+| Long-lived upload token | Not used; the publish job requests `id-token: write` |
+
+To check whether a release has become available, run:
+
+```bash
+python3 - <<'PY'
+import json
+from urllib.request import urlopen
+
+data = json.load(urlopen("https://pypi.org/pypi/agentic-risk-scan/json"))
+print(data["info"]["version"])
+PY
+```
+
+Before the first release this command is expected to fail with HTTP 404; after
+publishing it should print the released version.
 
 ## One-Time Setup (maintainer)
 
@@ -31,7 +63,17 @@ token during the run.
    at that attribute, so the wheel metadata and `--version` both follow it.
 2. Move the `Unreleased` CHANGELOG entries under a new version heading with
    the release date.
-3. Verify the build locally in a throwaway environment (never install build
+
+3. Run the repository checks from a clean working tree:
+
+   ```bash
+   git diff --check
+   PYTHONPATH=src python3 -m unittest discover -s tests
+   python3 -m pip install --upgrade ruff
+   ruff check .
+   ```
+
+4. Verify the build locally in a throwaway environment (never install build
    tooling into the project's runtime environment):
 
    ```bash
@@ -40,14 +82,14 @@ token during the run.
    /tmp/ars-build/bin/python -m twine check dist/*
    ```
 
-4. Confirm the wheel installs clean and the console script resolves:
+5. Confirm the wheel installs clean and the console script resolves:
 
    ```bash
    python3 -m venv /tmp/ars-smoke && /tmp/ars-smoke/bin/pip install -q dist/*.whl
    /tmp/ars-smoke/bin/agentic-risk-scan --version
    ```
 
-5. Tag and push the tag, then publish a GitHub Release for that tag.
+6. Tag and push the tag, then publish a GitHub Release for that tag.
    Publishing the release triggers `publish.yml`, which builds again on a clean
    runner and uploads to PyPI.
 
