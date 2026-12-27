@@ -39,6 +39,8 @@ Read the deeper context:
 - [Adoption guide](docs/adoption.md)
 - [Releasing guide](docs/releasing.md)
 
+<img src="docs/demo.gif" alt="Terminal recording: agentic-risk-scan scans a repository and reports a pull_request_target workflow that interpolates issue text into a shell, a shell-wrapped MCP server and an unpinned npx package, each with a fix" width="100%">
+
 ## Quick Start
 
 > **Distribution status (checked 2026-12-07):** `agentic-risk-scan` is not

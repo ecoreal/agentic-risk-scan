@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **README demo.** A recorded terminal session (`docs/demo.gif`) captured against a synthetic fixture.
 - Added `README.zh.md`, a full Chinese translation cross-linked with the
   English README; a regression test pins section parity, cross-links, and
   the rule count against the registry.
